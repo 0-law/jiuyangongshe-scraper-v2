@@ -1,0 +1,22 @@
+# 韭研公社全站采集系统 - 依赖
+# 安装: pip install -r requirements.txt
+
+# 核心
+requests>=2.31.0
+beautifulsoup4>=4.12.0
+lxml>=5.0.0
+cryptography>=42.0.0
+websocket-client>=1.7.0
+browser-cookie3>=0.19.1
+pycryptodome>=3.20.0
+
+# GUI
+PyQt6>=6.6.0
+
+# 数据处理
+PyYAML>=6.0
+openpyxl>=3.1.0
+
+# 可选：更好的代理支持
+# httpx>=0.27.0
+# aiohttp>=3.9.0

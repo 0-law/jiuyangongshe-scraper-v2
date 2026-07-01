@@ -1,0 +1,98 @@
+# ============================================================
+# 韭研公社全站采集系统 - 配置文件
+# ============================================================
+
+# --- 基础设置 ---
+base:
+  site_name: "韭研公社"
+  base_url: "https://www.jiuyangongshe.com"
+  cookie_file: ""  # 仅遗留 Cookie 文件模式使用；默认不读取本机浏览器 Cookie
+  output_dir: "./shuchu"
+  log_level: "INFO"  # DEBUG / INFO / WARNING / ERROR
+
+# --- 登录态 ---
+auth:
+  # playwright_profile: 使用项目内 browser_profile/ 独立登录态
+  # legacy_cookie_file: 使用 base.cookie_file 中的 Cookie 文本文件
+  mode: "playwright_profile"
+  profile_dir: "./browser_profile"
+
+# --- 请求控制 ---
+request:
+  # 请求间隔（秒），支持范围随机
+  min_delay: 3.0
+  max_delay: 8.0
+  # 单域名 QPS 限制（令牌桶速率）
+  domain_qps_limit: 0.5
+  # 指纹模式: session_fixed（会话级固定） / request_random（请求级随机）
+  fingerprint_mode: "session_fixed"
+  # 超时设置
+  connect_timeout: 15
+  read_timeout: 30
+  # 并发线程数
+  max_concurrency: 2
+  # 最大重试次数
+  max_retries: 3
+  # 重试退避策略: exponential / linear / fixed
+  retry_backoff: "exponential"
+  retry_base_delay: 5.0
+  # 代理设置
+  proxy:
+    enabled: false
+    pool: []  # ["http://ip:port", ...]
+    rotate_strategy: "round_robin"  # round_robin / random
+
+# --- 反屏蔽策略 v2 ---
+anti_block:
+  # Referer 模式: path_aware（路径感知） / disabled（关闭）
+  referer_mode: "path_aware"
+  # 智能冷却：按失败类型分类处理
+  smart_cooldown: true
+  rate_limit_cooldown: 120     # 429 限流冷却（秒），阈值=1次
+  forbidden_cooldown: 600      # 403 拒绝冷却（秒），阈值=1次
+  block_page_cooldown: 300     # 验证码/风控冷却（秒），阈值=2次
+  server_error_cooldown: 30    # 5xx 服务器错误冷却（秒），阈值=5次
+  # 自适应延迟精细控制
+  adaptive_delay: true
+  delay_step_up: 3.0           # 每次失败延迟增加（秒）
+  delay_step_down: 0.5         # 每次成功延迟减少（秒）
+  max_delay_cap: 120.0         # 延迟上限（秒）
+
+# --- 采集内容选择 ---
+content:
+  # 板块选择
+  sections:
+    - "hot"          # 热门
+    - "latest"       # 最新
+    - "following"    # 关注
+    - "recommend"    # 推荐
+  # 内容类型
+  types:
+    - "post"         # 帖子
+    - "comment"      # 评论
+    - "user"         # 用户信息
+  # 采集深度（页数），0 表示全量
+  max_pages_per_section: 0
+  # 每页条数
+  page_size: 20
+
+# --- 时间过滤 ---
+time_filter:
+  enabled: false
+  # 方式一：绝对时间范围
+  start_date: ""    # "2025-01-01"
+  end_date: ""      # "2025-12-31"
+  # 方式二：相对时间（天），优先级低于绝对时间
+  recent_days: 0    # 最近N天，0表示不限制
+
+# --- 导出设置 ---
+export:
+  format: "json"      # json / csv / excel / sqlite / all
+  encoding: "utf-8-sig"
+  # 导出字段（留空则导出全部字段）
+  fields: []
+  # 是否导出媒体文件（图片等）
+  download_media: true
+  media_dir: "./shuchu/tupian"
+  # SQLite 数据库名
+  sqlite_db: "jiuyangongshe.db"
